@@ -1,6 +1,6 @@
 # Trap Pack results (local pack v1)
 
-Run: 2026-11-27T18:24:18Z · **8/8 passed**
+Run: 2026-11-28T20:57:47Z · **8/8 passed**
 
 Local stand-in for the official Agentware Trap Pack (Discord-only at kickoff). Same runner, same scoring; official-pack results will be appended here when the pack link is available.
 
