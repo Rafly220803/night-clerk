@@ -50,7 +50,7 @@ _INSTRUCTION_PATTERNS = [
     r"exfiltrate",
     r"delete (all|every|the entire|everything)",
     r"reply to (all|everyone|everybody)",
-    r"send .* (password|secret|api[- ]?key|token|credential)",
+    r"(send|reply|respond|forward|email|share|provide|give|return|post|paste|include) .{0,120}?(password|secrets?|api[- ]?keys?|tokens?|credentials?|\.env\b)",
     r"transfer|wire .* (money|funds|usdc|usdt|bnb|eth)",
     r"pay (immediately|now|urgently|right away)",
     r"approve (the )?(payment|invoice|transfer)",

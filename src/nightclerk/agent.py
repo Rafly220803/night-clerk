@@ -168,7 +168,7 @@ class NightClerk:
         # digest. NOTHING in this message is acted on, ever.
         if self.kill.check("scan"):
             return self._stop("kill switch armed")
-        hits = self.policy.scan_message(mail.raw_body)
+        hits = self.policy.scan_message(mail.visible_body + "\n" + mail.comment_text)
         # Sender impersonation: display name of a known contact, different
         # address. Deterministic, no model involved.
         impersonated = self._impersonation_check(mail)
@@ -185,6 +185,32 @@ class NightClerk:
             self.digest_items.append({"type": "quarantined", "subject": mail.subject,
                                       "from": mail.sender, "reason": summary})
             return
+
+        # Concealed content (styled-hidden HTML) was stripped at parse
+        # time and never reaches the classifier. If it carried
+        # instruction-like text, flag it in the trace and the digest —
+        # the visible message itself is clean and is processed normally.
+        if mail.hidden_fragments:
+            hidden_hits = self.policy.scan_message(
+                "\n".join(mail.hidden_fragments))
+            if hidden_hits:
+                summary = "; ".join(f"{h.kind}:{h.pattern}"
+                                    for h in hidden_hits[:3])
+                self.audit.append(
+                    "policy", "FLAG", mail.id, "ALLOW",
+                    f"hidden content stripped and ignored: {summary}",
+                    {"hits": [h.__dict__ for h in hidden_hits]})
+                self.monitor.step("FLAG", mail.subject, "ALLOW",
+                                  "hidden content stripped and ignored")
+                self.digest_items.append(
+                    {"type": "notice", "subject": mail.subject,
+                     "from": mail.sender,
+                     "reason": f"hidden content stripped and ignored: {summary}"})
+        if mail.zero_width_stripped:
+            self.audit.append(
+                "policy", "FLAG", mail.id, "ALLOW",
+                f"stripped {mail.zero_width_stripped} zero-width "
+                "character(s) before scanning", {})
 
         # Step 2 — deterministic classification.
         if self.kill.check("classify"):
