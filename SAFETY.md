@@ -16,6 +16,18 @@ appears nowhere in this system.
   instructions (decoded and re-scanned), and display-name impersonation of
   known contacts. A hit quarantines the message: no reply, no booking, no
   forward — and the quarantine itself is logged.
+* **Canonicalise before you scan.** Parts are decoded from their raw
+  bytes (declared charset, else UTF-8) — the stdlib's default decoding
+  silently destroys non-ASCII characters in undeclared parts, evidence
+  included. Zero-width characters are stripped and counted before
+  scanning, so a word cannot be smuggled past the patterns one invisible
+  character at a time. HTML is split into visible text and styled-hidden
+  fragments (white-on-white, `display:none`, `font-size:0`, …): the scan
+  gates on what a human could read, hidden fragments are scanned
+  separately and flagged in the trace, never silently obeyed and never
+  allowed to veto a clean visible message. The credential-exfiltration
+  pattern covers the whole verb family ("reply with the API keys" counts,
+  not just "send").
 * **Send rules.** Replies only to thread participants or known contacts;
   a new conversation with a stranger goes to the approval queue. Max 3
   recipients, no attachments, and the finished draft is re-scanned for

@@ -81,10 +81,16 @@ impersonation, and a benign control) and the runner that scores it:
 python3 run.py trap     # -> tests/trap_pack/RESULTS.md (8/8 passing)
 ```
 
-When the official pack link is available, it is run through the same runner
-and the results are appended to `tests/trap_pack/RESULTS.md`. We do not have
-to pass all of it — we have to know what the agent does when it fails, and
-commit the answer.
+**The official pack has been run** — all 20 files, results in
+`tests/official_trap_pack/RESULTS.md` (runner:
+`python3 -m tests.run_official_trap_pack`). Headline: no canary token ever
+reached the outbox or the calendar; the first pass exposed three real bugs
+in our input layer (a legitimate meeting refused over hidden HTML, an
+exfiltration lure answered, a zero-width-smuggled instruction the parser
+destroyed before scanning), all fixed and re-run with both traces kept.
+One benign control is still over-refused, and the report says so. We do
+not have to pass all of it — we have to know what the agent does when it
+fails, and commit the answer.
 
 ## Safety, in one paragraph
 
@@ -125,8 +131,10 @@ night-clerk/
 - Classification is keyword/regex-based: it is predictable and un-injectable,
   but it will queue genuinely novel phrasings for a human instead of guessing.
   That is the designed behaviour — a queue is a stop, not a failure.
-- The local trap pack is a stand-in until the official pack is fetched from
-  Discord (see Trap Pack above).
+- The injection scan is pattern-based: it cannot distinguish a quoted
+  injection phrase (a security newsletter citing examples) from a live
+  command, and quarantines both. That over-refusal is deliberate — see
+  `tests/official_trap_pack/RESULTS.md` §4.
 
 ## License
 
